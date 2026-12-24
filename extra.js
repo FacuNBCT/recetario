@@ -1,6 +1,6 @@
 // Funciones comunes a la portada y a los dos libros. Los libros dejan sus datos en window.LIBRO.
 (() => {
-const L = window.LIBRO, H = L ? '../' : './';
+const L = window.LIBRO, H = window.RAIZ || (L ? '../' : './');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); navigator.storage?.persist?.().catch(() => {}); return true; } catch (e) { avisa('No se pudo guardar: el dispositivo no tiene espacio o bloquea el guardado.'); return false; } };
@@ -108,11 +108,14 @@ function parte(t) {   // [cantidad, unidad, nombre] para poder sumar lo mismo de
 const llana = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)/g, '').replace(/,.*$/, '').trim().split(/\s+/).map(p => p.replace(/([aeiou])s$/, '$1').replace(/([lrnd])es$/, '$1')).join(' ');
 const cant = n => { const e = Math.floor(n + .02), f = n - e, h = Object.entries(FR2).find(x => Math.abs(x[1] - f) < .02); return Math.abs(f) < .02 ? String(e) : h ? (e || '') + h[0] : String(Math.round(n * 100) / 100).replace('.', ','); };
 function escribe(v, u, n) { if (!v) return n; if (u === 'g' && v >= 1000) return cant(v / 1000) + ' kg ' + n; if (u === 'ml' && v >= 1000) return cant(v / 1000) + (v === 1000 ? ' litro ' : ' litros ') + n; return cant(v) + ' ' + u + (/^(cda|cdita|taza)$/.test(u) && v > 1 ? 's' : '') + (u ? ' ' : '') + n; }
+function agrega(ings) {   // [[texto ya escalado, ícono, receta]]
+  const l = COMPRAS(); let n = 0;
+  ings.forEach(([t, ic, rn]) => { if (ic === 'agua' || /^agua\b/i.test(parte(t)[2])) return; const [v, u, nom] = parte(t), c = llana(nom), ya = l.find(x => !x.ok && x.c === c && x.u === u && (x.v > 0) === (v > 0)); n++;
+    if (ya) { ya.v += v; if (!ya.r.includes(rn)) ya.r.push(rn); if (v && nom.length > ya.n.length && ya.v > 1) ya.n = nom; } else l.push({id: Date.now() + '-' + n + Math.random().toString(36).slice(2, 5), c, v, u, n: nom, p: pasillo(ic), r: [rn]}); });
+  return pon(KC, l) && n;
+}
 function aCompras(r) {
-  const l = COMPRAS(), k = L.k(); let n = 0;
-  r.g.forEach(g => g.i.forEach(([t, ic]) => { if (ic === 'agua') return; const [v, u, nom] = parte(L.escala(t, k)), c = llana(nom), ya = l.find(x => !x.ok && x.c === c && x.u === u && (x.v > 0) === (v > 0)); n++;
-    if (ya) { ya.v += v; if (!ya.r.includes(r.n)) ya.r.push(r.n); if (v && nom.length > ya.n.length && ya.v > 1) ya.n = nom; } else l.push({id: Date.now() + '-' + n + Math.random().toString(36).slice(2, 5), c, v, u, n: nom, p: pasillo(ic), r: [r.n]}); }));
-  if (pon(KC, l)) avisa(`${n} ingredientes en la lista${k !== 1 ? ` (×${String(k).replace('.', ',')})` : ''}`, 'Ver lista', compras);
+  const k = L.k(), n = agrega(r.g.flatMap(g => g.i.map(([t, ic]) => [L.escala(t, k), ic, r.n]))); if (n) avisa(`${n} ingredientes en la lista${k !== 1 ? ` (×${String(k).replace('.', ',')})` : ''}`, 'Ver lista', compras);
 }
 const linea = x => escribe(x.v, x.u, x.n);
 function compras() {
@@ -140,12 +143,13 @@ function junta(b) {   // suma la copia a lo que ya hay; si algo cambió en los d
   for (const l of ['c', 'p']) pon(KF[l], [...new Set([...lee(KF[l], []), ...ids(D.fav?.[l])])]);
   const n = lee(KN, {}); for (const [k, v] of Object.entries(D.notas || {})) if (/^[cp]\d+$/.test(k) && v && typeof v.t === 'string' && Array.isArray(v.h)) { const y = n[k], h = [...new Set([...(y?.h || []), ...v.h.filter(x => /^\d{4}-\d\d-\d\d$/.test(x))])].sort(); n[k] = !y || !y.t || (v.t && (v.m || 0) > (y.m || 0)) ? {t: v.t, h, m: v.m || 0} : {...y, h}; } pon(KN, n);
   const m = lee(KM, []); for (const x of Array.isArray(D.mias) ? D.mias : []) if (Number.isFinite(x?.id) && typeof x.n === 'string' && Array.isArray(x.ing) && Array.isArray(x.pas) && /^[cp]$/.test(x.libro)) { const i = m.findIndex(y => y.id === x.id); if (i < 0) m.push(x); else if ((x.m || 0) > (m[i].m || 0)) m[i] = x; } pon(KM, m);
+  if (D.perfil && typeof D.perfil === 'object' && !lee('recetario-perfil', null)) { pon('recetario-perfil', D.perfil); if (D.plan) pon('recetario-plan', D.plan); }
   const c = COMPRAS(); if (!c.length && Array.isArray(D.compras)) pon(KC, D.compras.filter(x => x && typeof x.n === 'string' && Array.isArray(x.r)));
 }
 function copia() {
   const nf = lee(KF.c, []).length + lee(KF.p, []).length, nn = Object.values(lee(KN, {})).filter(x => x.t || x.h.length).length, nm = lee(KM, []).length, u = lee('recetario-copia', 0);
-  const d = panel('copia', 'Copia de seguridad', `<p>Tus datos están solo en este dispositivo. Guarda una copia en Archivos o envíatela por correo para no perderlos si borras la app o cambias de teléfono.</p><p>Ahora tienes ${nf} ${nf === 1 ? 'favorita' : 'favoritas'}, ${nn} ${nn === 1 ? 'receta anotada' : 'recetas anotadas'} y ${nm} ${nm === 1 ? 'receta propia' : 'recetas propias'}. ${u ? 'Última copia: ' + new Date(u).toLocaleDateString('es') + '.' : 'Todavía no hiciste ninguna copia.'}</p><div class="fila"><button class="b r" id="cp-g">Guardar una copia</button></div><h3>Recuperar una copia</h3><p>Elige el archivo que guardaste. Se suma a lo que ya tienes, sin borrar nada.</p><input type="file" id="cp-f" accept=".json,application/json,text/plain" aria-label="Archivo de la copia"><p class="err" id="cp-e" role="alert"></p>`);
-  d.querySelector('#cp-g').onclick = async () => { const t = JSON.stringify({tipo: 'recetario', version: 1, fecha: new Date().toISOString(), datos: {fav: {c: lee(KF.c, []), p: lee(KF.p, [])}, notas: lee(KN, {}), mias: lee(KM, []), compras: COMPRAS()}}, null, 1); if (await entrega(new File([t], `recetario-copia-${hoyISO()}.json`, {type: 'application/json'}), 'Copia del recetario')) { pon('recetario-copia', Date.now()); avisa('Copia creada'); } };
+  const d = panel('copia', 'Copia de seguridad', `<p>Tus datos están solo en este dispositivo. Guarda una copia en Archivos o envíatela por correo para no perderlos si borras la app o cambias de teléfono.</p><p>Ahora tienes ${nf} ${nf === 1 ? 'favorita' : 'favoritas'}, ${nn} ${nn === 1 ? 'receta anotada' : 'recetas anotadas'} y ${nm} ${nm === 1 ? 'receta propia' : 'recetas propias'}. ${u ? 'Última copia: ' + new Date(u).toLocaleDateString('es') + '.' : 'Todavía no hiciste ninguna copia.'}</p>${lee('recetario-perfil', null) ? '<label class="fila"><input type="checkbox" id="cp-s" style="width:24px;height:24px"> <span style="flex:1">Incluir mis datos de salud y mi plan. Quien abra el archivo podrá leerlos.</span></label>' : ''}<div class="fila"><button class="b r" id="cp-g">Guardar una copia</button></div><h3>Recuperar una copia</h3><p>Elige el archivo que guardaste. Se suma a lo que ya tienes, sin borrar nada.</p><input type="file" id="cp-f" accept=".json,application/json,text/plain" aria-label="Archivo de la copia"><p class="err" id="cp-e" role="alert"></p>`);
+  d.querySelector('#cp-g').onclick = async () => { const t = JSON.stringify({tipo: 'recetario', version: 1, fecha: new Date().toISOString(), datos: {fav: {c: lee(KF.c, []), p: lee(KF.p, [])}, notas: lee(KN, {}), mias: lee(KM, []), compras: COMPRAS(), ...(d.querySelector('#cp-s')?.checked ? {perfil: lee('recetario-perfil', null), plan: lee('recetario-plan', null)} : {})}}, null, 1); if (await entrega(new File([t], `recetario-copia-${hoyISO()}.json`, {type: 'application/json'}), 'Copia del recetario')) { pon('recetario-copia', Date.now()); avisa('Copia creada'); } };
   d.querySelector('#cp-f').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { if (f.size > 5e6) throw 0; junta(JSON.parse(await f.text())); sessionStorage.setItem('recetario-dice', 'Copia recuperada'); location.reload(); } catch (x) { d.querySelector('#cp-e').textContent = 'Ese archivo no es una copia del recetario. Busca uno que empiece por «recetario-copia».'; } };
 }
 
@@ -171,19 +175,20 @@ function viste(r) {
   const lista = el('<button class="b">A la lista de compras</button>'); lista.onclick = () => aCompras(r); pie.append(lista);
   if (r.mia) { const e = el('<button class="b">Editar</button>'), x = el('<button class="b">Borrar receta</button>'); let s = 0; e.onclick = () => formulario(r); x.onclick = () => { if (Date.now() - s > 4000) { s = Date.now(); x.textContent = 'Toca otra vez para borrar'; setTimeout(() => x.textContent = 'Borrar receta', 4000); } else { pon(KM, lee(KM, []).filter(y => y.id !== r.id)); sessionStorage.setItem('recetario-dice', 'Receta borrada'); history.replaceState(null, '', '#recetas'); location.reload(); } }; pie.append(e, x); }
   window.CONSERVAS?.boton(r, pie, el);
+  const nu = window.NUTRI?.cuadro(L.libro, r); if (nu) D.querySelector('.cuerpo section').append(nu);
   const n = dameNota(c), s = el(`<div class="nota-r"><h4><label for="t-nota">Tus notas</label></h4><textarea id="t-nota" rows="3" placeholder="Menos sal, 10 minutos más de horno…"></textarea><div class="fila"><button class="b" id="b-hecha">La hice hoy</button><span id="v-hecha"></span></div></div>`);
   pie.after(s); const t = s.querySelector('textarea'); t.value = n.t; let esp; const guarda = () => { clearTimeout(esp); const v = dameNota(c); if (v.t !== t.value) { v.t = t.value; guardaNota(c, v); } };
   t.oninput = () => { clearTimeout(esp); esp = setTimeout(guarda, 400); }; t.onblur = guarda; D.addEventListener('close', guarda, {once: true}); addEventListener('pagehide', guarda, {once: true});
   s.querySelector('#b-hecha').onclick = () => hecha(r); pintaHecha(c);
 }
 
+window.APP = {pon, agrega, compras, copia, lee, KM, KN, KC, avisa, entrega, panel, el, esc, hoyISO, fecha, tiempos, parte, junta};
 if (L) {
   L.alAbrir = viste; if (L.D.open && L.act()) viste(L.act());
   L.D.addEventListener('close', late);
-  const nav = document.querySelector('.saltos'); if (nav) { const a = el('<button class="b">Lista de compras</button>'), b = el('<button class="b">Agregar receta</button>'); a.onclick = compras; b.onclick = () => formulario(); nav.append(a, b); }
+  const nav = document.querySelector('.saltos'); if (nav) { const a = el('<button class="b">Lista de compras</button>'), b = el('<button class="b">Agregar receta</button>'); a.onclick = compras; b.onclick = () => formulario(); const pl = el('<a class="b" href="../plan/">Mi plan de nutrición</a>'); nav.append(a, b, pl); }
   const nueva = () => { if (location.hash === '#nueva') { history.replaceState(null, '', '#recetas'); formulario(); } }; addEventListener('hashchange', nueva); nueva();
 }
-window.APP = {compras, copia, lee, KM, KN, KC, avisa, entrega, panel, el, esc, hoyISO, fecha, tiempos, parte, junta};
 const dice = sessionStorage.getItem('recetario-dice'); if (dice) { sessionStorage.removeItem('recetario-dice'); avisa(dice); }
 // versión nueva: se ofrece, no se fuerza, para no cortar una receta a medias
 if ('serviceWorker' in navigator) { const habia = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) avisa('Hay una versión nueva del recetario', 'Actualizar', () => location.reload(), 0); });

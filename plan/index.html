@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi plan de nutrición</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4f3d">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../iconos/icono-192.png">
+<link rel="apple-touch-icon" href="../iconos/icono-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recetario">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--ink:#23302b;--claro:#e6f0ef;--papel:#fffaf0;--crema:#fbeecb;--rojo:#c7341f;--verde:#1f4f3d;--azul:#7fb3c0;--azul2:#d6e8ea;--limon:#eeb338;--madera:#b9793f;--tit:Shrikhand,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--claro);color:var(--ink);font:16px/1.55 Bitter,Rockwell,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+
+/* pared de azulejos, cartel y estantes con latas */
+.pared{background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76'%3E%3Cg fill='none' stroke='%237fb3c0'%3E%3Cpath d='M0 0H76V76H0Z' stroke-width='3' stroke='%23c3dade'/%3E%3Cpath d='M0 20Q20 20 20 0M56 0Q56 20 76 20M76 56Q56 56 56 76M20 76Q20 56 0 56' stroke-width='3'/%3E%3Cpath d='M38 38Q29 28 38 20 47 28 38 38 48 29 56 38 48 47 38 38 47 48 38 56 29 48 38 38 28 47 20 38 28 29 38 38Z' fill='%23d6e8ea' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 50% 0;border-bottom:3px solid var(--ink);padding-top:30px}
+.letrero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:20px 40px;align-items:center;padding-bottom:26px}
+.cartel{position:relative;background:var(--verde);color:var(--crema);border:3px solid var(--ink);border-radius:26px;padding:26px 44px 28px;box-shadow:inset 0 0 0 6px var(--verde),inset 0 0 0 9px var(--crema),5px 6px 0 #23302b40}
+.cartel::before,.cartel::after{content:"";position:absolute;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:var(--limon);border:2px solid var(--ink)}
+.cartel::before{left:18px}.cartel::after{right:18px}
+h1{font-size:clamp(38px,5.6vw,68px)}
+.cartel p{font-size:18px;max-width:48ch;margin-top:8px}
+.letrero .campo{background:var(--papel);border:3px solid var(--ink);border-radius:14px;padding:16px 18px 18px}
+.estantes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.estantes button{--c:#eee;border:0;background:linear-gradient(to top,var(--ink) 3px,var(--madera) 3px 17px,var(--ink) 17px 20px,#0000 20px);padding:20px 8px 21px;display:grid;align-items:end}
+.estantes button:focus-visible{outline-offset:-3px}
+.lata{position:relative;display:grid;border:3px solid var(--ink);border-top:0;border-radius:0 0 50% 50%/0 0 14px 14px;background:linear-gradient(90deg,#9fb0ae,#eef4f2 22%,#c9d6d4 60%,#93a4a2);padding:15px 0 12px}
+.lata::before{content:"";position:absolute;inset:-10px -3px auto;height:20px;border:3px solid var(--ink);border-radius:50%;background:radial-gradient(closest-side,#dfe8e6 62%,#23302b 64% 70%,#c9d6d4 72%)}
+.lata>span{border-block:3px solid var(--ink);background:linear-gradient(90deg,#0000 74%,#23302b1c 75%),var(--c);display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:6px 5px 9px;gap:4px;height:138px}
+.lata svg{width:min(100%,112px)}
+.lata b{align-self:center;font-weight:700;font-size:15px;line-height:1.15;text-align:center;text-wrap:balance}
+.lata small{font-size:13px;font-weight:500}
+.estantes [aria-pressed=true] .lata>span{background:var(--rojo);color:var(--papel)}
+.estantes [aria-pressed=true] .lata>span b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.estantes [aria-pressed=true] svg{background:var(--crema);border-radius:8px}
+
+.fit{position:absolute;top:12px;left:12px;background:var(--papel);border:2px solid var(--ink);border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600}
+
+/* pantalla de inicio */
+.inicio{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden;border-bottom:0}
+.inicio>.in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 56px;align-items:center;margin-block:auto}
+.inicio .cartel{padding:36px 52px 38px}
+.inicio h1{font-size:clamp(44px,6.6vw,88px)}
+.acc{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.acc .b{min-height:54px;padding:10px 22px;font-size:18px}
+#puertas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(to top,var(--ink) 3px,var(--madera) 3px 17px,var(--ink) 17px 20px,#0000 20px)}
+#puertas a{display:grid;grid-template-rows:1fr auto;gap:10px;padding:0 8px 18px;color:inherit;text-decoration:none}
+#puertas span{background:var(--papel);border:2px solid var(--ink);border-radius:8px;padding:8px 10px;line-height:1.25;font-size:15px;text-align:center}
+#puertas b{display:block;font-size:16px}
+#puertas a>svg{order:2;margin-bottom:-6px}
+#puertas a:hover span{background:var(--limon)}
+.ganchos{margin-top:12px}
+.mesada{height:clamp(250px,42vh,390px);flex:none}
+.lado{display:grid;gap:12px;justify-items:start}.lado .campo{width:100%}
+
+/* buscador */
+.campo{display:grid;gap:6px;font-weight:600}
+.campo input{width:100%;height:54px;border:3px solid var(--ink);border-radius:10px;background:var(--papel);padding:0 16px;font-size:18px;font-weight:500}
+.campo input::placeholder{color:#56675f;opacity:1}
+.alacena{padding-top:34px}.alacena p{margin-top:8px}
+h2{font-size:clamp(30px,3.6vw,42px)}
+.frascos{display:flex;gap:8px;overflow-x:auto;padding:14px 4px 16px;margin-inline:-4px;scrollbar-color:var(--ink) transparent}
+.frascos button{flex:0 0 92px;background:none;border:2px solid transparent;border-radius:12px;padding:8px 4px;font-size:15px;font-weight:500;line-height:1.15;display:grid;justify-items:center;align-content:start;gap:5px}
+.frascos svg{width:58px}
+.frascos button:active{background:var(--crema)}
+.frascos button:hover{border-color:var(--ink)}
+.frascos [aria-pressed=true]{background:var(--limon);border-color:var(--ink);font-weight:700}
+.barra{position:sticky;top:0;z-index:5;background:var(--claro);border-bottom:3px solid var(--ink);padding-block:12px}
+.barra .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.barra p{margin-right:auto;font-size:19px;font-weight:600}
+.b{min-height:44px;border:2px solid var(--ink);border-radius:9px;background:var(--papel);padding:6px 14px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center;gap:8px}
+.b:hover{background:var(--crema)}
+.b[aria-pressed=true]{background:var(--limon)}
+.b.r{background:var(--rojo);color:var(--papel)}.b.r:hover{background:#a42816}
+
+/* fichas */
+.fichas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px;padding-block:28px 56px}
+.ficha{position:relative;display:grid;grid-template-rows:auto 1fr;border:3px solid var(--ink);border-radius:14px;background:var(--papel);overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 350px}
+.dib{padding:16px 26px 10px;border-bottom:3px solid var(--ink)}
+.ficha a{padding:14px 16px 16px;color:inherit;text-decoration:none;display:grid;grid-template-rows:auto 1fr;gap:10px}
+.ficha a::after{content:"";position:absolute;inset:0}
+.ficha a:focus-visible{outline:0}.ficha:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.ficha h3{font-size:22px;line-height:1.2}
+.ficha:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.ficha p{font-size:15px;align-self:end;overflow-wrap:anywhere}
+.fav{position:absolute;z-index:2;top:8px;right:8px;width:44px;height:44px;border:0;background:none;padding:9px}
+.fav path{fill:var(--papel);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}
+.fav[aria-pressed=true] path{fill:var(--rojo)}
+.nada{grid-column:1/-1;text-align:center;padding:40px 0;font-size:20px}
+.nada svg{width:180px;margin:0 auto 12px}
+
+/* publicaciones sin receta */
+.otras{background:var(--azul2);border-top:3px solid var(--ink);padding-block:48px 56px}
+.otras p{max-width:62ch;margin:10px 0 22px}
+.otras ul{list-style:none;margin:0;padding:0;columns:4 250px;column-gap:28px}
+.otras li{break-inside:avoid;border-bottom:1.5px solid #23302b55}
+.otras li a{display:block;padding:9px 0;color:inherit;text-decoration:none;line-height:1.25}
+.otras li a:hover b{text-decoration:underline}
+.otras small{display:block;font-size:14px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 0;min-height:44px}
+.otras details{border-top:2px solid var(--ink)}.otras details ul{padding-bottom:24px}
+.mas{padding-bottom:44px}.mas ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+footer{background:var(--verde);color:var(--crema);padding-block:30px}
+footer p{max-width:70ch}
+
+/* receta abierta */
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--papel);color:var(--ink);padding:0;width:min(1080px,calc(100vw - 24px));max-width:none;height:min(900px,calc(100dvh - 24px));max-height:none;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#23302bd9}
+.tapa{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:3px solid var(--ink)}
+.tapa>div:first-child{padding:26px;display:grid;align-items:center;justify-items:center}
+.tapa svg{max-width:380px}
+.tapa>div+div{padding:28px 76px 28px 12px;align-self:center;display:grid;gap:14px}
+.tapa h2{font-size:clamp(28px,4vw,46px)}
+.datos{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0}
+.datos dt{font-size:14px}.datos dd{margin:0;font-weight:700;font-size:19px;line-height:1.25}
+.ing svg{width:40px}
+.sug{font-size:14px;font-weight:600;background:var(--crema);border-radius:4px;padding:1px 6px}
+.x{position:sticky;top:12px;float:right;margin:12px 12px -56px 0;z-index:3;width:44px;height:44px;border:3px solid var(--ink);border-radius:50%;background:var(--papel);display:grid;place-items:center;padding:10px}
+.x path{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.cuerpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;padding:28px 30px 34px}
+.cuerpo h3{font-size:30px}
+.esc{display:flex;gap:6px;margin:14px 0 4px;align-items:center;flex-wrap:wrap}
+.esc .b{padding:6px 12px;min-width:46px;justify-content:center}
+h4{font-size:18px;font-weight:700;margin:20px 0 4px}
+.ing{list-style:none;margin:0;padding:0}
+.ing label{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:6px 0;border-bottom:1.5px solid #23302b30;cursor:pointer;min-height:48px;line-height:1.3}
+.ing input{position:absolute;opacity:0}
+.ing label:has(:focus-visible){outline:3px solid var(--ink)}
+.ing label:has(:checked){opacity:.55;text-decoration:line-through}
+ol{list-style:none;counter-reset:p;margin:14px 0 0;padding:0;display:grid;gap:4px}
+ol li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;padding:10px 0;font-size:18px;max-width:62ch}
+ol li::before{content:counter(p);font:400 28px/1 var(--tit);color:var(--rojo)}
+.aviso{background:var(--crema);border:2px solid var(--ink);border-radius:10px;padding:14px 16px;margin-top:16px;max-width:62ch}
+.pie{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+@media(max-width:1000px){
+  .letrero,.cherry>.in{grid-template-columns:minmax(0,1fr)}
+  .estantes{display:grid;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:142px;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw);scrollbar-color:var(--ink) var(--azul2)}
+}
+@media(max-width:1000px){.inicio>.in{grid-template-columns:minmax(0,1fr)}.ganchos{display:none}}
+@media(max-height:760px){.ganchos{display:none}}
+@media(max-width:640px){
+  .inicio{gap:14px}.inicio>.in{gap:22px}.inicio .cartel{padding:24px 36px 26px}.acc{margin-top:16px}.acc .b{flex:1 1 auto;justify-content:center;padding:8px 14px;font-size:16px}
+  #puertas a{padding-inline:4px}#puertas span{padding:6px 4px;font-size:13px;overflow-wrap:break-word;hyphens:auto}#puertas b{font-size:14px}.mesada{height:clamp(210px,32vh,300px)}
+  .pared{padding-top:18px}.letrero{gap:14px;padding-bottom:12px}
+  .cartel{padding:20px 34px 22px;border-radius:20px}.cartel::before{left:14px}.cartel::after{right:14px}.cartel p{font-size:16px}
+  .estantes{grid-auto-columns:118px}.estantes button{padding:18px 5px 21px}.lata>span{height:140px}.lata svg{width:82px}.lata b{font-size:14px}
+  .cherry{padding-block:30px}.princ{grid-template-columns:minmax(0,1fr);gap:8px}.princ>svg{width:170px;margin:auto}
+  .reglas{padding:18px 16px 12px}.reglas ul{columns:1}
+  .barra{position:static}.barra p{flex:1 0 100%}.barra .in{gap:8px}.barra .b{padding:6px 11px}
+  .fichas{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .dib{padding:24px 8px 6px}.ficha a{padding:10px 10px 12px}.ficha h3{font-size:18px;overflow-wrap:break-word;hyphens:auto}.ficha p{font-size:14px}.fav{top:0;right:0}.fit{top:8px;left:8px;padding:0 6px}
+  .tapa,.cuerpo{grid-template-columns:minmax(0,1fr)}
+  .tapa>div:first-child{padding:16px 60px 8px}.tapa svg{max-width:220px}.tapa>div+div{padding:4px 18px 20px}
+  .cuerpo{padding:22px 18px 28px;gap:30px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .lata,.ficha .dib svg{transition:transform .18s ease-out}
+  .estantes button:hover .lata,.ficha:hover .dib svg{transform:translateY(-5px)}
+}
+
+body{background:var(--claro)}
+.cima{background:var(--verde);padding:22px 0 24px;border-bottom:3px solid var(--ink)}
+.cima h1{color:var(--crema);font-size:clamp(34px,6vw,54px);margin:14px 0 8px}.cima p{color:var(--crema);max-width:62ch;margin:0;line-height:1.45}
+.pl{max-width:900px;margin-inline:auto;padding:22px 16px 60px;display:grid;gap:20px}.pl>*{min-width:0}
+.hoja{background:var(--papel);border:3px solid var(--ink);border-radius:14px;padding:18px 20px 20px;display:grid;gap:14px}.hoja>*{margin:0;min-width:0}
+.hoja h2{font-size:28px}.hoja h3{font-size:21px}.hoja p,.hoja li{line-height:1.45}.hoja ul{padding-left:20px;margin:0;display:grid;gap:7px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:12px;min-width:0}legend{font:400 24px/1.1 var(--tit);padding:0;margin-bottom:10px}
+.pl label.c{display:grid;gap:5px;font-weight:600;align-content:start}.pl label small{font-weight:400;font-size:14px;line-height:1.35}
+.pl input:not([type=checkbox]),.pl select{font:inherit;font-size:16px;width:100%;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);padding:10px 12px;min-height:46px}
+.pl [aria-invalid=true]{border-color:#a42816;box-shadow:0 0 0 2px #a42816}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mar{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 18px}
+.mar label{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;min-height:44px;line-height:1.3;cursor:pointer}.mar input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.hoja summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.av{border:2px solid var(--ink);border-radius:9px;background:#f6dfa0;padding:12px 14px}.av.g{background:#f3b49b}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0;border-top:2px solid var(--ink);margin:0}
+.met div{padding:10px 0;border-bottom:1.5px solid #23302b40}.met dt{font-size:15px}.met dd{margin:0;font:400 26px/1.1 var(--tit)}
+.dia{display:grid;gap:0;padding-bottom:8px}.dia header{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.dia header p{font-size:15px;font-variant-numeric:tabular-nums}
+.com{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1.5px solid #23302b40;align-items:start}.com:last-child{border:0}
+.com h4{grid-column:1/-1;font-size:15px;margin:0}.com p{margin:0}.com a{color:inherit;font-weight:600;text-underline-offset:3px}
+.com small{font-size:14px;display:block;line-height:1.4}.com ul{list-style:none;padding:0;gap:9px}
+.pl .err{font-weight:600;color:#a42816}
+@media(max-width:560px){.tres{grid-template-columns:1fr 1fr}.hoja{padding:16px 14px}.pl{padding-inline:10px}}
+@media print{.cima nav,.no-imp,#forma{display:none!important}.hoja{break-inside:avoid;border-width:1px}}
+</style>
+<link rel="stylesheet" href="../extra.css">
+<script src="../nutri.js"></script><script src="../filtros.js"></script>
+</head>
+<body>
+<header class="cima"><div class="in"><nav class="fila" aria-label="Recetario"><a class="b" href="../">Inicio</a><a class="b" href="../cocina/">Cocina</a><a class="b" href="../reposteria/">Repostería</a></nav>
+<h1>Mi plan de nutrición</h1><p>Una semana de comidas armada con tus recetas, según tu objetivo y tus datos. Todo se calcula en este dispositivo: tus datos no se envían a ningún lado.</p></div></header>
+<main class="pl"><section id="sal" aria-live="polite" class="pl" style="padding:0;width:100%;max-width:none" hidden></section>
+<form id="forma" class="hoja" novalidate>
+<h2>Tus datos</h2>
+<p class="av">Es una guía general para adultos y no reemplaza a tu médico ni a un nutricionista. Los valores de las recetas son estimados.</p>
+<fieldset><legend>Sobre ti</legend><div class="tres">
+<label class="c">Edad<input name="edad" inputmode="numeric" autocomplete="off" required></label>
+<label class="c">Altura (cm)<input name="alt" inputmode="decimal" autocomplete="off" required></label>
+<label class="c">Peso (kg)<input name="peso" inputmode="decimal" autocomplete="off" required></label></div>
+<div class="dos"><label class="c">Sexo para la fórmula<select name="sexo"><option value="">Elige una opción</option><option value="m">Mujer</option><option value="h">Hombre</option><option value="x">Usar un promedio</option></select><small>La fórmula de calorías cambia según el sexo biológico.</small></label>
+<label class="c">Actividad física<select name="act"><option value="">Elige una opción</option><option value="1.2">Casi nada: sentado la mayor parte del día</option><option value="1.375">Ligera: camino o entreno 1 a 3 días por semana</option><option value="1.55">Moderada: entreno 3 a 5 días por semana</option><option value="1.725">Alta: entreno fuerte 6 o 7 días</option></select></label></div></fieldset>
+<fieldset><legend>Tu objetivo</legend><div class="dos">
+<label class="c">Qué buscas<select name="obj"><option value="mant">Comer mejor y mantener el peso</option><option value="bajar">Bajar de peso de a poco</option><option value="ganar">Ganar músculo</option></select></label>
+<label class="c">Comidas por día<select name="com"><option value="3">3: desayuno, almuerzo y cena</option><option value="4" selected>4: con merienda</option><option value="5">5: con merienda y colación</option></select></label>
+<label class="c">Personas para las que cocinas<select name="pers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select><small>Multiplica la lista de compras.</small></label></div>
+<div class="mar"><label><input type="checkbox" name="sobra" checked>Aprovechar la cena para el almuerzo del día siguiente</label><label><input type="checkbox" name="dulce">Incluir un postre del recetario dos veces por semana</label></div></fieldset>
+<fieldset><legend>Cómo comes</legend><div class="mar" id="dieta"></div>
+<label class="c">Ingredientes que no quieres<input name="evita" placeholder="Por ejemplo: berenjena, hongos" autocomplete="off" maxlength="200"><small>Sepáralos con comas.</small></label></fieldset>
+<fieldset><legend>Tu salud</legend><p>Marca lo que corresponda. En algunos casos la app no arma el plan, porque hace falta un profesional.</p><div class="mar" id="salud"></div></fieldset>
+<details id="lab"><summary>Agregar valores de tus análisis (opcional)</summary><fieldset><p>Usa los del último análisis, en las unidades indicadas. Deja en blanco lo que no sepas.</p><div class="tres" id="valores"></div></fieldset></details>
+<p class="err" id="f-err" role="alert"></p>
+<div class="fila"><button class="b r">Armar mi plan</button><button type="button" class="b" id="borra" hidden>Borrar mis datos</button></div>
+</form></main>
+<script>window.RAIZ="../"</script><script src="../extra.js"></script><script src="datos.js"></script><script src="plan.js"></script>
+</body>
+</html>

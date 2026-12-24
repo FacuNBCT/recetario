@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Recetario de cocina y repostería",
  "short_name": "Recetario",
- "description": "422 recetas ilustradas, dulces y saladas, disponibles sin internet.",
+ "description": "509 recetas ilustradas, dulces y saladas, disponibles sin internet.",
  "lang": "es",
  "start_url": "./",
  "scope": "./",
@@ -43,6 +43,16 @@
   {
    "name": "Repostería",
    "url": "reposteria/",
+   "icons": [
+    {
+     "src": "iconos/icono-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Mi plan",
+   "url": "plan/",
    "icons": [
     {
      "src": "iconos/icono-192.png",
