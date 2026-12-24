@@ -58,6 +58,14 @@
 #cocinar:has(#relojes) .paso{padding-bottom:96px}
 dialog:has(>#relojes) .cuerpo,.xd:has(>#relojes) .cu{padding-bottom:100px}
 .xd a{color:inherit;text-underline-offset:3px}.xd input[type=file]{max-width:100%;min-height:44px}
+/* agregar desde Instagram */
+.ig-f{display:grid;gap:12px}.ig-f p{margin:0}.ig-f .err:empty{display:none}
+.ig-l{list-style:none;margin:12px 0 0;padding:0}.ig-l li{border-top:2px solid var(--ink);padding:14px 0;display:grid;gap:8px}
+.ig-l b{font-size:18px;line-height:1.25;overflow-wrap:anywhere}.ig-l small{font-size:15px;line-height:1.4}
+.ig-c{border:2px solid var(--ink);border-radius:12px;background:var(--crema);padding:14px 16px;display:grid;gap:10px}.ig-c>*{margin:0}
+.xd details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px}.xd details>summary::before{content:'+';font-size:22px;line-height:1}.xd details[open]>summary::before{content:'−'}.xd details p{margin:0 0 12px}
+.ig-n{font-size:15px;line-height:1.45}.ig-o{white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--ink);border-radius:9px;background:#fff;padding:10px 12px;max-height:320px;overflow:auto}
+#ig-r p{margin:0 0 6px}#ig-av{font-weight:600}
 /* filtros de alimentación y nutrición */
 .dietas{padding-block:14px}.entrada .dietas{padding-block:12px 0}
 .d-f{display:flex;flex-wrap:wrap;gap:8px}

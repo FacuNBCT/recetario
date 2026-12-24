@@ -4,7 +4,14 @@
 const KE = 'recetario-filtros', KP = 'recetario-porciones';
 const lee = (k, d, s = localStorage) => { try { return JSON.parse(s.getItem(k)) ?? d; } catch (e) { return d; } };
 let est = lee(KE, {}, sessionStorage), pors = lee(KP, {}), orden = '';
-const dat = (l, id) => window.NUTRI_D[l][id];
+let propias = null;
+// las recetas agregadas por la persona se calculan en el dispositivo; si algo no se reconoce, no se afirma que sea apta
+function propia(l, id) {
+  if (!window.NUTRICION) return; if (!propias) { propias = {}; for (const x of lee('recetario-mias', [])) try { const r = {id: x.id, n: x.n, cat: x.cat, y: x.y, g: [{t: '', i: x.ing.filter(s => !/:$/.test(s)).map(s => [s])}], p: x.pas, nota: x.nota}, c = NUTRICION.compacta(r, x.libro), t = NUTRICION.nor([x.n, ...x.ing, ...x.pas].join(' '));
+    const f = NUTRICION.receta(r, x.libro).falta; if (/\b(flour|wheat|bread|farina|farine|farinha|meel|bloem|mehl|weizen|brood|brot|un\b.*\bseker|rye|barley|couscous|semola)\b/.test(t) && !/gluten.?free/.test(t)) { c[1] = 1; c[2] = 1; } else if (f.length || (t.match(/ (the|and|with|until|het|een|met|und|mit|avec|dans|com|di|il|ve|ile) /g) || []).length > 2) c.duda = f.slice(0, 5); propias[x.libro + x.id] = c; } catch (e) {} }
+  return propias[l + id];
+}
+const dat = (l, id) => window.NUTRI_D[l][id] || propia(l, id);
 function vals(l, id, p) {   // valores de una porción
   const d = dat(l, id); if (!d || !d[0]) return null; const por = p || pors[l + id] || d[6], v = d[9].map(x => x / por);
   return {por, propia: !!pors[l + id], g: d[5] / por, kcal: v[0], prot: v[1], carb: v[2], azu: v[3], gra: v[4], sat: v[5], fib: v[6], agr: v[7], cien: d[9].map(x => x * 100 / d[5]), firme: d[0] === 2};
@@ -23,7 +30,7 @@ const PRIM = ['gl', 'har', 'fit', 'pro'], KCAL = [200, 300, 400, 500, 600];
 const activos = () => Object.keys(F).filter(k => est[k]).concat(est.kcal ? ['kcal'] : []);
 const activo = () => activos().length > 0;
 function pasa(l, id) {
-  const a = activos(); if (!a.length) return true; const d = dat(l, id); if (!d) return false; const v = vals(l, id);
+  const a = activos(); if (!a.length) return true; const d = dat(l, id); if (!d) return false; const v = vals(l, id); if (d.duda && a.some(k => ['gl', 'har', 'veg', 'vgn'].includes(k))) return false;
   return a.every(k => k === 'kcal' ? v && v.firme && v.kcal <= est.kcal : F[k][1](d, v, l));
 }
 function ordena(a, o, l) { orden = o; if (o !== 'prot' && o !== 'kcal') return a; const s = l ? r => vals(l, r.id) : x => vals(x[0], x[1]); return a.map(r => [r, s(r)]).sort((x, y) => !x[1] - !y[1] || (x[1] ? o === 'prot' ? y[1].prot - x[1].prot : x[1].kcal - y[1].kcal : 0)).map(x => x[0]); }
@@ -62,9 +69,9 @@ function barra(antes) {
 /* ---------- cuadro dentro de cada receta ---------- */
 function cuadro(l, r) {
   const d = dat(l, r.id); if (!d) return null; const s = document.createElement('section'); s.className = 'nut'; const e = APP.esc;
-  const gl = d[1] === 1 ? '<p><b>Contiene gluten.</b> No es apta para celíacos.</p>' : `<p><b>Sin ingredientes con gluten.</b>${d[10].length ? ' Compra estos con el sello «sin TACC»: ' + e(d[10].map(x => APP.parte(x)[2].replace(/\s*\([^)]*\)/g, '')).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8).join(', ')) + '.' : ' Cuida que no se contaminen con harina al cocinar.'}</p>`;
+  const gl = d[1] !== 1 && d.duda ? `<p><b>No sé si tiene gluten.</b> ${d.duda.length ? 'No reconozco: ' + e(d.duda.join(', ')) + '.' : 'La receta está en otro idioma.'} Si eres celíaco, revísala antes de cocinar.</p>` : d[1] === 1 ? '<p><b>Contiene gluten.</b> No es apta para celíacos.</p>' : `<p><b>Sin ingredientes con gluten.</b>${d[10].length ? ' Compra estos con el sello «sin TACC»: ' + e(d[10].map(x => APP.parte(x)[2].replace(/\s*\([^)]*\)/g, '')).filter((x, i, a) => a.indexOf(x) === i).slice(0, 8).join(', ')) + '.' : ' Cuida que no se contaminen con harina al cocinar.'}</p>`;
   const pinta = () => {
-    const v = vals(l, r.id); if (!v) { s.innerHTML = `<h4>Nutrición</h4><p>${r.cat === 'conservas' ? 'No se calcula en las conservas: parte del líquido, la sal y el azúcar queda en el frasco.' : 'Al autor le faltó escribir cantidades, así que no hay datos suficientes para calcularla.'}</p>${gl}`; return; }
+    const v = vals(l, r.id); if (!v) { s.innerHTML = `<h4>Nutrición</h4><p>${r.cat === 'conservas' ? 'No se calcula en las conservas: parte del líquido, la sal y el azúcar queda en el frasco.' : r.mia ? 'Faltan cantidades o hay ingredientes que no reconozco, así que no puedo calcularla.' : 'Al autor le faltó escribir cantidades, así que no hay datos suficientes para calcularla.'}</p>${gl}`; return; }
     const f = (a, b, c) => `<div${c ? ' class="s"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`, m = v.por % 1 ? g1(v.por) : v.por;
     s.innerHTML = `<h4>Nutrición estimada por porción</h4><div class="fila n-p"><button class="b" data-p="-1" aria-label="Menos porciones"${v.por <= 1 ? ' disabled' : ''}>−</button><span role="status">Rinde <b>${m} ${v.por === 1 ? 'porción' : 'porciones'}</b> de ${ent(v.g / 5) * 5} g${!v.propia && d[8] && d[8] !== '1 unidad' ? ` (${d[8]})` : ''}</span><button class="b" data-p="1" aria-label="Más porciones">+</button></div>${!v.propia && d[7] ? '<p class="ch">El autor no dijo cuántas porciones salen: es un cálculo por peso. Ajústalo a como la sirvas.</p>' : ''}<dl>${f('Calorías', ent(v.kcal) + ' kcal')}${f('Proteína', g1(v.prot) + ' g')}${f('Carbohidratos', g1(v.carb) + ' g')}${f('Azúcares', g1(v.azu) + ' g', 1)}${f('Grasas', g1(v.gra) + ' g')}${f('Saturadas', g1(v.sat) + ' g', 1)}${f('Fibra', g1(v.fib) + ' g')}</dl><p class="ch">Calculada con los ingredientes en crudo y tablas de alimentos; puede variar según las marcas.${v.firme ? '' : ' Falta la cantidad de algún ingrediente, así que el valor real es mayor.'}</p>${gl}`;
   };

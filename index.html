@@ -197,7 +197,7 @@ ol li::before{content:counter(p);font:400 28px/1 var(--tit);color:var(--rojo)}
 @media(max-width:640px){.busca .pie-ini>:not(#bFav):not(#bCua){display:none!important}.inicio .campo{margin-top:14px;padding:10px 12px 12px}.pie-ini{margin-top:10px}.pie-ini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pie-ini .b{justify-content:center;padding-inline:8px;font-size:15px}.pie-ini #instalar,.pie-ini #bPlan,.pie-ini p{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="./extra.css">
-<script src="./nutri.js"></script><script src="./filtros.js"></script>
+<script src="./nutri.js"></script><script src="./nutricion.js"></script><script src="./instagram.js"></script><script src="./filtros.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -206,7 +206,7 @@ ol li::before{content:counter(p);font:400 28px/1 var(--tit);color:var(--rojo)}
 <main class="inicio pared"><div class="in">
   <div class="entrada"><div class="cartel"><h1>Mi recetario</h1><p>509 recetas: 276 de cocina y conservas, y 233 de repostería.</p></div>
     <label class="campo" for="q">Buscar en todo el recetario<input id="q" type="search" placeholder="Por ejemplo, limón" autocomplete="off"></label>
-    <div class="pie-ini"><a class="b r" id="bPlan" href="plan/">Mi plan de nutrición</a><button class="b" id="bFav" aria-pressed="false">Favoritas</button><button class="b" id="bCua" aria-pressed="false">Mi cuaderno</button><button class="b" id="bCom">Lista de compras</button><a class="b" href="cocina/#nueva">Agregar receta</a><button class="b" id="azar">Una al azar</button><button class="b" id="bCop">Copia de seguridad</button><button class="b r" id="instalar" hidden>Instalar en este dispositivo</button><p id="ios" hidden>Para instalarla: toca Compartir y luego Agregar a inicio.</p></div></div>
+    <div class="pie-ini"><a class="b r" id="bPlan" href="plan/">Mi plan de nutrición</a><button class="b" id="bFav" aria-pressed="false">Favoritas</button><button class="b" id="bCua" aria-pressed="false">Mi cuaderno</button><button class="b" id="bCom">Lista de compras</button><a class="b" href="cocina/#nueva">Agregar receta</a><button class="b" id="bIg">Desde Instagram</button><button class="b" id="azar">Una al azar</button><button class="b" id="bCop">Copia de seguridad</button><button class="b r" id="instalar" hidden>Instalar en este dispositivo</button><p id="ios" hidden>Para instalarla: toca Compartir y luego Agregar a inicio.</p></div></div>
   <section id="res" aria-live="polite" hidden></section>
   <div class="repisa"><nav aria-label="Recetarios" id="puertas"><a href="cocina/"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-olla"/></svg><span><b>Cocina</b>276 recetas</span></a><a href="reposteria/"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#p-copa-frutilla"/></svg><span><b>Repostería</b>233 recetas</span></a><a id="hoy" href="cocina/"></a></nav><svg class="ganchos" viewBox="0 0 520 150" aria-hidden="true"><g stroke="#23302b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M6 12H514" stroke-width="9"/><path d="M6 12H514" stroke="#eeb338" stroke-width="4"/>
 <path d="M60 12V30M160 12V30M262 12V30M358 12V30M456 12V30"/>
@@ -226,10 +226,10 @@ let PREP; const url = x => (x[0] === 'c' ? 'cocina/' : 'reposteria/') + '#r' + x
 const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 PREP = () => TODO.forEach(x => { x.n = nor(x[2]); x.t = nor([x[2], x[3], x[4], x[0] === 'c' ? 'cocina' : 'reposteria'].join(' ')); SINO.forEach(([a, b]) => { if (x.t.includes(a)) x.t += ' ' + b; else if (x.t.includes(b)) x.t += ' ' + a; }); });
 const favs = () => { const l = k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } }, c = l('recetario-cocina-fav'), p = l('recetario-fav'); return TODO.filter(x => (x[0] === 'c' ? c : p).has(x[1])); };
-const mias = lee('recetario-mias', []); mias.forEach(x => TODO.push([x.libro, x.id, x.n, 'Receta propia', x.ing.join(' '), 0, '']));
+const mias = lee('recetario-mias', []); mias.forEach(x => TODO.push([x.libro, x.id, x.n, x.aut ? '@' + x.aut + ', agregada por ti' : 'Receta propia', x.ing.join(' '), 0, '']));
 let verFav = false, verCua = false; const LN = () => lee('recetario-notas', {});
 PREP();
-const cua = x => { const n = LN()[x[0] + x[1]]; return n && (n.t || n.h.length) || x[3] === 'Receta propia' ? n || {t: '', h: []} : null; };
+const cua = x => { const n = LN()[x[0] + x[1]]; return n && (n.t || n.h.length) || /^Receta propia$|agregada por ti$/.test(x[3]) ? n || {t: '', h: []} : null; };
 const extra = x => { const n = cua(x); return n ? (n.h.length ? ' · hecha' + (n.h.length > 1 ? ' ' + n.h.length + ' veces' : '') : '') + (n.t ? ' · «' + (n.t.length > 90 ? n.t.slice(0, 90) + '…' : n.t) + '»' : '') : ''; };
 const fila = x => `<li><a href="${url(x)}"><b>${esc(x[2])}</b><small>${esc(x[3] + extra(x))}${NUTRI.linea(x[0], x[1]) ? '<br>' + NUTRI.linea(x[0], x[1]) : ''}</small><i class="${x[0]}">${x[0] === 'c' ? 'Cocina' : 'Repostería'}</i></a></li>`;
 function pintar() {
@@ -245,7 +245,7 @@ $('res').onclick = e => { if (e.target.id === 'r-no') { NUTRI.limpia(); verFav =
 $('q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('bFav').onclick = () => { verFav = !verFav; verCua = false; pintar(); };
 $('bCua').onclick = () => { verCua = !verCua; verFav = false; pintar(); };
-$('bCom').onclick = () => APP.compras(); $('bCop').onclick = () => APP.copia(); addEventListener('cuaderno', pintar);
+$('bCom').onclick = () => APP.compras(); $('bIg').onclick = () => IG.panel(); $('bCop').onclick = () => APP.copia(); addEventListener('cuaderno', pintar);
 $('azar').onclick = () => { location.href = url(TODO[Math.floor(Math.random() * TODO.length)]); };
 const d = new Date(), dia = TODO.filter(x => x[5]), h = dia[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 37 % dia.length];
 $('hoy').href = url(h); $('hoy').innerHTML = `<svg viewBox="0 0 200 150" aria-hidden="true"><use href="#${h[0] === 'c' ? 'd' : 'p'}-${h[6].replace(':', '-')}"/></svg><span><b>Receta de hoy</b>${esc(h[2])}</span>`;
