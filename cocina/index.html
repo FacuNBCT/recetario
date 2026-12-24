@@ -193,6 +193,8 @@ ol li::before{content:counter(p);font:400 28px/1 var(--tit);color:var(--rojo)}
 }
 .saltos{display:flex;flex-wrap:wrap;gap:10px}
 </style>
+<link rel="stylesheet" href="../extra.css">
+<link rel="stylesheet" href="../conservas.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -771,9 +773,10 @@ const CATS = [
   ['pastas','Pastas y ñoquis','pasta:tomate','#f3b49b'],['carnes','Carnes y pollo','mila','#f2cf73'],['olla','Guisos y sopas','olla','#a9cfd6'],['papas','Papas y polenta','papa','#c5d59b'],
   ['verduras','Verduras y ensaladas','ensa:garbanzo','#f3b49b'],['picada','Picada y bocados','croqueta','#f2cf73'],['dips','Dips y salsas','dip:hummus','#a9cfd6'],['mar','Arroz, sushi y pescado','sushi','#c5d59b'],['fitness','Fitness','bowl:pollo','#a9cfd6'],['','Ver todas','burger','#fffaf0']];
 const enCat = (r, c) => !c || (c === 'fitness' ? !!r.fit : r.cat === c);
+try { for (const x of JSON.parse(localStorage.getItem('recetario-mias') || '[]')) if (x.libro === 'c') { const c = CATS.find(c => c[0] === x.cat && c[0]) || CATS[0]; RECETAS.unshift({id: x.id, n: x.n, cat: c[0], art: DIB[String(x.art).split(':')[0]] ? x.art : c[2], h: x.h, y: x.y, g: [{t: '', i: x.ing.map(s => [s, cualIng(s)])}], p: x.pas, nota: x.nota, mia: 1}); } } catch (e) {}
 const COLOR = Object.fromEntries(CATS.map(c => [c[0], c[3]]));
-const autor = r => r.f ? r.f[0] : '@' + r.u.split('/')[1];
-const enlace = r => r.f ? r.f[1] : 'https://www.instagram.com' + r.u;
+const autor = r => r.mia ? 'Receta propia' : r.f ? r.f[0] : '@' + r.u.split('/')[1];
+const enlace = r => r.mia ? '' : r.f ? r.f[1] : 'https://www.instagram.com' + r.u;
 
 // cada dibujo se define una sola vez y se reutiliza
 const usados = new Set([...RECETAS.map(r => r.art), ...CATS.map(c => c[2]), 'jar:pepino', 'jar:durazno', 'jar:morron', 'jar:chaucha', 'foca:cherry', 'olla', 'tortilla', 'pan:molde', 'ensa:verde', 'baguette', 'dip:hummus', 'quiche:calabaza', 'papa', 'dip:blanco', 'jar:triturado', 'jar:tomate']), sid = a => 'd-' + a.replace(':', '-');
@@ -855,8 +858,8 @@ function abrir(r) {
   <div class="tapa" style="background:${COLOR[r.cat]}"><div>${dib(r.art)}</div><div><h2 id="rt">${esc(r.n)}</h2><dl class="datos">${datos.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></div></div>
   <div class="cuerpo"><section><h3>Ingredientes</h3><div class="esc" role="group" aria-label="Cantidad">${[[.5,'½'],[1,'1'],[2,'2'],[3,'3']].map(x => `<button class="b" data-k="${x[0]}" aria-pressed="${x[0] === 1}">×${x[1]}</button>`).join('')}</div>${/^Baño/.test(r.h || '') ? '<p>El tiempo de baño no cambia con la cantidad: depende del tamaño del frasco y de la altura.</p>' : ''}<div id="li">${listaIng(r)}</div></section>
   <section><h3>Preparación</h3>${r.s && r.s.length === r.p.length ? `<p class="aviso">${r.f ? 'La fuente explica cómo guardarlos, no cómo cocinarlos.' : 'El autor publicó solo los ingredientes.'} Estos pasos son sugeridos; ante la duda, vale el original.</p>` : ''}<ol>${r.p.map((p, i) => `<li><span>${r.s && r.s.length < r.p.length && r.s.includes(i) ? '<span class="sug">Sugerido</span> ' : ''}${esc(p)}</span></li>`).join('')}</ol>${r.nota ? `<p class="aviso">${esc(r.nota)}</p>` : ''}
-  <div class="pie"><a class="b r" href="${esc(enlace(r))}" target="_blank" rel="noopener">${r.f ? 'Ver la fuente' : 'Ver en Instagram'}</a><button class="b" data-f="${r.id}" aria-pressed="${fav.has(r.id)}">${fav.has(r.id) ? 'En favoritas' : 'Guardar en favoritas'}</button><button class="b" id="copiar">Copiar ingredientes</button></div></section></div>`;
-  if (!D.open) D.showModal(); D.scrollTop = 0;
+  <div class="pie">${r.mia ? '' : `<a class="b r" href="${esc(enlace(r))}" target="_blank" rel="noopener">${r.f ? 'Ver la fuente' : 'Ver en Instagram'}</a>`}<button class="b" data-f="${r.id}" aria-pressed="${fav.has(r.id)}">${fav.has(r.id) ? 'En favoritas' : 'Guardar en favoritas'}</button><button class="b" id="copiar">Copiar ingredientes</button></div></section></div>`;
+  if (!D.open) D.showModal(); D.scrollTop = 0; window.LIBRO?.alAbrir?.(r);
 }
 D.addEventListener('click', e => {
   if (e.target === D || e.target.closest('#cerrar')) return D.close();
@@ -884,9 +887,10 @@ addEventListener('hashchange', ruta);
 
 const li = i => `<li><a href="${esc(enlace(i))}" target="_blank" rel="noopener"><b>${esc(i.n || 'Publicación')}</b><small>${esc(autor(i))}</small></a></li>`;
 $('ideas').innerHTML = [['s','Platos salados'],['d','Dulces'],['t','Masas y técnicas'],['o','Sin descripción clara']].map(([c, t]) => { const l = IDEAS.filter(i => i.c === c); return l.length ? `<details><summary>${t} (${l.length})</summary><ul>${l.map(li).join('')}</ul></details>` : ''; }).join('');
+window.LIBRO = {libro: 'c', RECETAS, CATS, D, escala, dibujo, act: () => act, k: () => k, dib: a => dib(a), hay: a => usados.has(a)};
 pintar(); ruta();
 }
 </script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(() => {});</script>
+<script src="../extra.js"></script><script src="../conservas.js"></script>
 </body>
 </html>

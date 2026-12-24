@@ -1,0 +1,60 @@
+/* funciones de la app: modo cocina, temporizadores, compras, notas, copia, recetas propias, etiquetas */
+.xd{border:3px solid var(--ink);border-radius:18px;background:var(--papel);color:var(--ink);padding:0;width:min(720px,calc(100vw - 20px));max-width:none;height:auto;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain}
+.xd .cab{position:sticky;top:0;z-index:3;background:var(--papel);border-bottom:3px solid var(--ink);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px 12px 20px}
+.xd .cab h2{font-size:26px}
+.xd .cab .cer{flex:none;width:44px;height:44px;border:3px solid var(--ink);border-radius:50%;background:var(--papel);padding:10px}
+.cer path{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.xd .cu{padding:18px 20px 26px;display:grid;gap:16px}
+.xd .cu>*{margin:0}
+.xd textarea,.xd input:not([type=checkbox]):not([type=file]),.xd select,.nota-r textarea{font:inherit;font-size:16px;width:100%;border:2px solid var(--ink);border-radius:9px;background:#fff;color:var(--ink);padding:10px 12px;min-height:46px}
+.nota-r textarea,.xd textarea{resize:vertical;line-height:1.45}
+.xd label.c{display:grid;gap:5px;font-weight:600}.xd label.c small{font-weight:400;font-size:14px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.err{font-weight:600;color:#a42816}
+/* paso a paso */
+#cocinar{width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
+#cocinar[open]{display:grid;grid-template-rows:auto 1fr auto}
+#cocinar .paso{padding:20px max(20px,6vw);overflow:auto;display:grid;align-content:safe center;gap:22px}
+#cocinar .num{font:400 24px/1 var(--tit);color:var(--rojo)}
+#cocinar .txt{font-size:clamp(24px,4.6vw,40px);line-height:1.35;font-weight:500;max-width:28ch;text-wrap:pretty}
+#cocinar .cab h2{font-size:20px;line-height:1.15}
+#cocinar .cab small{display:block;font-size:14px;margin-top:3px}
+.avance{display:flex;gap:4px}.avance i{flex:1;height:8px;border:1.5px solid var(--ink);border-radius:4px}.avance i.si{background:var(--rojo)}
+.mando{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;padding:12px max(16px,4vw) calc(14px + env(safe-area-inset-bottom));border-top:3px solid var(--ink)}
+.mando .b{min-height:72px;font-size:21px;justify-content:center}
+.b:disabled{opacity:.4;cursor:default}
+#cocinar details{border-top:2px solid var(--ink);max-width:640px}#cocinar details ul{margin:0;padding:0 0 10px;list-style:none;display:grid;gap:7px;font-size:18px}
+/* temporizadores */
+#relojes{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;max-width:520px;margin-inline:auto;pointer-events:none}
+#cocinar #relojes{bottom:calc(112px + env(safe-area-inset-bottom))}
+#relojes div{pointer-events:auto;display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 12px;align-items:center;background:var(--ink);color:#fffaf0;border:2px solid #fffaf0;border-radius:12px;padding:8px 10px 8px 14px}
+#relojes b{font-size:23px;font-variant-numeric:tabular-nums}
+#relojes span{font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#relojes button{min-height:44px;border:2px solid #fffaf0;border-radius:8px;background:none;color:inherit;font-weight:600;padding:4px 12px}
+#relojes .fin{background:#c7341f}
+@media(prefers-reduced-motion:no-preference){#relojes .fin{animation:late .7s infinite alternate}@keyframes late{to{background:#8f1f10}}}
+/* notas dentro de la receta */
+.nota-r{margin-top:22px;border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:10px}
+.nota-r h4{margin:0}
+.cocinar-b{margin-top:14px;min-height:52px;font-size:18px}
+/* compras */
+.lista-c{list-style:none;margin:0;padding:0}
+.lista-c li{display:grid;grid-template-columns:1fr 44px;border-bottom:1.5px solid #23302b30}
+.lista-c label{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:center;padding:9px 0;min-height:48px;cursor:pointer;line-height:1.3}
+.lista-c input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.lista-c small{display:block;font-size:14px}
+.lista-c li:has(:checked) label{text-decoration:line-through;opacity:.55}
+.lista-c .q{border:0;background:none;font-size:24px;min-height:44px}
+.xd h3{font-size:21px}
+/* dibujos para elegir y etiquetas */
+.elige{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.elige button{flex:0 0 96px;border:2px solid transparent;border-radius:10px;background:var(--crema);padding:4px}
+.elige [aria-pressed=true]{border-color:var(--ink);background:var(--limon)}
+#hoja{width:100%;height:auto;border:2px solid var(--ink);background:#fff;display:block}
+#aviso-x{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));background:var(--ink);color:#fffaf0;border-radius:10px;padding:11px 16px;font-weight:600;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}
+#aviso-x button{min-height:44px;border:2px solid #fffaf0;background:none;color:inherit;border-radius:8px;padding:4px 12px;font-weight:600}
+@media(max-width:560px){.dos{grid-template-columns:1fr}.mando .b{min-height:66px;font-size:19px}}
+#cocinar:has(#relojes) .paso{padding-bottom:96px}
+dialog:has(>#relojes) .cuerpo,.xd:has(>#relojes) .cu{padding-bottom:100px}
+.xd a{color:inherit;text-underline-offset:3px}.xd input[type=file]{max-width:100%;min-height:44px}

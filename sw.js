@@ -1,5 +1,5 @@
 // Guarda la app completa en el teléfono para usarla sin internet. VERSION la escribe armar-app.js.
-const VERSION = 'recetario-38094a2fe0', FUENTES = 'recetario-fuentes', PROPIOS = ["./","cocina/","reposteria/","manifest.webmanifest","iconos/icono-180.png","iconos/icono-192.png","iconos/icono-512.png"], HOJAS = ["https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Shrikhand&display=swap","https://fonts.googleapis.com/css2?family=Oleo+Script:wght@400;700&family=Zilla+Slab:wght@400;500;600;700&display=swap"];
+const VERSION = 'recetario-4be0700525', FUENTES = 'recetario-fuentes', PROPIOS = ["./","cocina/","reposteria/","extra.js","extra.css","conservas.js","conservas.css","manifest.webmanifest","iconos/icono-180.png","iconos/icono-192.png","iconos/icono-512.png"], HOJAS = ["https://fonts.googleapis.com/css2?family=Bitter:wght@400;500;600;700&family=Shrikhand&display=swap","https://fonts.googleapis.com/css2?family=Oleo+Script:wght@400;700&family=Zilla+Slab:wght@400;500;600;700&display=swap"];
 const base = u => new URL(u, self.registration.scope).href;
 async function fuentes() {
   const c = await caches.open(FUENTES);

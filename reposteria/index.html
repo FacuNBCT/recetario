@@ -147,6 +147,7 @@ ol li::before{content:counter(p);font:700 32px/1 var(--tit);color:var(--rojo)}
 }
 .lado{display:grid;gap:14px}.saltos{display:flex;flex-wrap:wrap;gap:10px}
 </style>
+<link rel="stylesheet" href="../extra.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -574,9 +575,10 @@ const CATS = [
   ['budines','Brownies y muffins','muffin:choco','#f6cf45'],['merengues','Merengues y pavlovas','pavlova:frutas','#f6bdb8'],['basicos','Básicos de pastelería','frasco:crema','#a9d3dc'],['salado','Algo salado','pizza','#f6cf45'],['fitness','Fitness','barra','#8fc7bd']];
 const VITRINA = ['copa:frutilla', 'barra', 'bizco:arandano', 'cheese:banana', 'marsh'];
 const enCat = (r, c) => c === 'fitness' ? !!r.fit : r.cat === c;
+try { for (const x of JSON.parse(localStorage.getItem('recetario-mias') || '[]')) if (x.libro === 'p') { const c = CATS.find(c => c[0] === x.cat && c[0]) || CATS[0]; RECETAS.unshift({id: x.id, n: x.n, cat: c[0], art: DIB[String(x.art).split(':')[0]] ? x.art : c[2], h: x.h, y: x.y, g: [{t: '', i: x.ing.map(s => [s, cualIng(s)])}], p: x.pas, nota: x.nota, mia: 1}); } } catch (e) {}
 const COLOR = Object.fromEntries(CATS.map(c => [c[0], c[3]]));
-const autor = r => '@' + r.u.split('/')[1];
-const enlace = r => 'https://www.instagram.com' + r.u;
+const autor = r => r.mia ? 'Receta propia' : '@' + r.u.split('/')[1];
+const enlace = r => r.mia ? '' : 'https://www.instagram.com' + r.u;
 
 // cada dibujo se define una sola vez y se reutiliza
 const usados = new Set([...RECETAS.map(r => r.art), ...CATS.map(c => c[2]), ...VITRINA, 'merengue']), sid = a => 'd-' + a.replace(':', '-');
@@ -638,8 +640,8 @@ function abrir(r) {
   <div class="tapa" style="background:${COLOR[r.cat]}"><div>${dib(r.art)}</div><div><h2 id="rt">${esc(r.n)}</h2><dl class="datos">${datos.map(x => `<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl></div></div>
   <div class="cuerpo"><section><h3>Ingredientes</h3><div class="esc" role="group" aria-label="Cantidad">${[[.5,'½'],[1,'1'],[2,'2'],[3,'3']].map(x => `<button class="b" data-k="${x[0]}" aria-pressed="${x[0] === 1}">×${x[1]}</button>`).join('')}</div><div id="li">${listaIng(r)}</div></section>
   <section><h3>Preparación</h3>${r.p.length ? `<ol>${r.p.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : `<p class="aviso">El autor publicó solo los ingredientes. El paso a paso está en el video original.</p>`}${r.nota ? `<p class="aviso">${esc(r.nota)}</p>` : ''}
-  <div class="pie"><a class="b r" href="${esc(enlace(r))}" target="_blank" rel="noopener">Ver en Instagram</a><button class="b" data-f="${r.id}" aria-pressed="${fav.has(r.id)}">${fav.has(r.id) ? 'En favoritas' : 'Guardar en favoritas'}</button><button class="b" id="copiar">Copiar ingredientes</button></div></section></div>`;
-  if (!D.open) D.showModal(); D.scrollTop = 0;
+  <div class="pie">${r.mia ? '' : `<a class="b r" href="${esc(enlace(r))}" target="_blank" rel="noopener">Ver en Instagram</a>`}<button class="b" data-f="${r.id}" aria-pressed="${fav.has(r.id)}">${fav.has(r.id) ? 'En favoritas' : 'Guardar en favoritas'}</button><button class="b" id="copiar">Copiar ingredientes</button></div></section></div>`;
+  if (!D.open) D.showModal(); D.scrollTop = 0; window.LIBRO?.alAbrir?.(r);
 }
 D.addEventListener('click', e => {
   if (e.target === D || e.target.closest('#cerrar')) return D.close();
@@ -654,9 +656,10 @@ addEventListener('hashchange', ruta);
 
 const con = IDEAS.filter(i => i.n), sin = IDEAS.filter(i => !i.n), li = i => `<li><a href="${esc(enlace(i))}" target="_blank" rel="noopener"><b>${esc(i.n || 'Publicación')}</b><small>${esc(autor(i))}</small></a></li>`;
 $('ideas').innerHTML = con.map(li).join(''); $('sin').innerHTML = sin.map(li).join(''); $('sSin').textContent = `Ver otras ${sin.length} publicaciones sin descripción clara`;
+window.LIBRO = {libro: 'p', RECETAS, CATS, D, escala, dibujo, act: () => act, k: () => k, dib: a => dib(a), hay: a => usados.has(a)};
 pintar(); ruta();
 }
 </script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', {scope: '../'}).catch(() => {});</script>
+<script src="../extra.js"></script>
 </body>
 </html>
